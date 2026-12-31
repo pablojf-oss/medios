@@ -3,372 +3,230 @@
 <head>
 <meta charset="utf-8">
 <title>Reel · Heredaste la casa con tus hermanos</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
-  :root{
-    --navy:#0A1A2E;
-    --crema:#F3F0E9;
-    --dorado:#C6A24C;
-  }
+  :root{ --navy:#0A1A2E; --crema:#F3F0E9; --dorado:#C6A24C; }
   *{margin:0;padding:0;box-sizing:border-box}
-  html,body{
-    width:100%;height:100%;
-    background:#05101c;
-    overflow:hidden;
-    font-family:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif;
-  }
-  #fit{
-    position:fixed;inset:0;
-    display:flex;align-items:center;justify-content:center;
-  }
+  html,body{width:100%;height:100%;background:#05101c;overflow:hidden}
+  #fit{position:fixed;inset:0;display:flex;align-items:center;justify-content:center}
   #stage{
-    position:relative;
-    width:1080px;height:1920px;
-    background:var(--navy);
-    overflow:hidden;
+    position:relative;width:1080px;height:1920px;
+    background:var(--navy);overflow:hidden;flex:0 0 auto;
     transform-origin:center center;
-    flex:0 0 auto;
+    font-family:'Inter',system-ui,sans-serif;
   }
 
-  /* ---- fondo ---- */
-  #glow{
-    position:absolute;width:1600px;height:1600px;left:-260px;top:120px;
-    background:radial-gradient(circle at center,rgba(198,162,76,.20) 0%,rgba(198,162,76,.07) 38%,rgba(198,162,76,0) 68%);
-    will-change:transform;
+  /* ---------- franja de foto ---------- */
+  #foto{position:absolute;left:0;top:0;width:1080px;height:1060px;overflow:hidden}
+  #foto img{
+    position:absolute;left:0;top:0;width:1080px;height:1060px;
+    object-fit:cover;transform-origin:center center;will-change:transform,opacity;
   }
-  #vign{
-    position:absolute;inset:0;
-    background:radial-gradient(ellipse at 50% 45%,rgba(0,0,0,0) 40%,rgba(0,0,0,.55) 100%);
+  /* velo: funde la foto hacia el navy, sin costura */
+  #velo{
+    position:absolute;left:0;top:0;width:1080px;height:1060px;pointer-events:none;
+    background:linear-gradient(180deg,
+      rgba(10,26,46,.34) 0%,
+      rgba(10,26,46,.14) 26%,
+      rgba(10,26,46,.20) 50%,
+      rgba(10,26,46,.72) 80%,
+      rgba(10,26,46,1) 100%);
   }
-  #grain{
-    position:absolute;inset:-50px;opacity:.055;mix-blend-mode:overlay;
-    background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3'/></filter><rect width='160' height='160' filter='url(%23n)'/></svg>");
+  /* resplandor cálido que sube desde el texto */
+  #brillo{
+    position:absolute;left:-200px;top:880px;width:1480px;height:900px;
+    background:radial-gradient(ellipse at center,rgba(198,162,76,.16) 0%,rgba(198,162,76,0) 62%);
+    pointer-events:none;will-change:transform;
   }
-  #zoomwrap{position:absolute;inset:0;transform-origin:50% 48%;will-change:transform}
 
-  /* ---- filete dorado ---- */
+  /* ---------- filete dorado ---------- */
   #filete{
-    position:absolute;left:96px;top:138px;height:3px;width:888px;
-    background:linear-gradient(90deg,var(--dorado),rgba(198,162,76,.35));
+    position:absolute;left:96px;top:1112px;height:3px;width:888px;
+    background:linear-gradient(90deg,var(--dorado),rgba(198,162,76,.28));
     transform-origin:left center;
   }
 
-  /* ---- bloques de texto ---- */
+  /* ---------- texto ---------- */
   .mask{overflow:hidden;position:absolute;left:96px;width:888px}
   .mask > span{display:block;white-space:nowrap;will-change:transform,opacity}
 
-  .big{
-    font-size:92px;line-height:1.14;font-weight:700;
-    color:var(--crema);letter-spacing:-.025em;
+  .tit{
+    font-family:'Lora',Georgia,serif;
+    font-size:84px;line-height:1.2;font-weight:600;
+    color:var(--crema);letter-spacing:-.012em;
   }
+  .tit.oro{color:var(--dorado)}
   .cap{
-    font-size:44px;line-height:1.3;font-weight:500;
-    color:rgba(243,240,233,.92);letter-spacing:-.005em;
+    font-size:46px;line-height:1.3;font-weight:500;
+    color:rgba(243,240,233,.95);letter-spacing:-.004em;
   }
-  .final{
-    font-size:92px;line-height:1.14;font-weight:700;
-    color:var(--dorado);letter-spacing:-.02em;
-  }
-  /* alto propio de cada máscara: el recorte depende de su tipografía */
-  #m1,#m2,#f1,#f2{height:110px}
-  #c1,#c2{height:62px}
+  #t1,#t2,#f1,#f2{height:104px}
+  #c1,#c2{height:64px}
 
-  /* ---- sello SÍ / NO ---- */
+  /* ---------- sellos ---------- */
   .stamp{
-    position:absolute;left:96px;
-    display:flex;align-items:center;gap:26px;
-    will-change:transform,opacity;transform-origin:left center;
+    position:absolute;left:96px;display:flex;align-items:baseline;gap:24px;
+    transform-origin:left center;will-change:transform,opacity;
   }
-  .stamp .word{
-    font-size:112px;font-weight:800;letter-spacing:-.03em;line-height:1;
-  }
-  .stamp .ring{
-    width:18px;height:18px;border-radius:50%;
-  }
-  .si .word{color:var(--dorado)}
-  .si .ring{background:var(--dorado)}
-  .no .word{color:#E2574C}
-  .no .ring{background:#E2574C}
+  .stamp .w{font-size:108px;font-weight:800;letter-spacing:-.03em;line-height:1}
+  .stamp .d{font-size:108px;line-height:1;opacity:.5}
+  .si .w,.si .d{color:var(--dorado)}
+  .no .w,.no .d{color:#E2574C}
 
-  /* ---- casa ---- */
-  #casa{position:absolute;left:230px;top:600px;width:620px;height:470px;will-change:transform,opacity}
-  #casa svg{width:620px;height:470px;overflow:visible}
-
-  /* ---- muro / tope ---- */
-  #muro{
-    position:absolute;width:10px;border-radius:5px;
-    background:linear-gradient(180deg,rgba(226,87,76,0),#E2574C 18%,#E2574C 82%,rgba(226,87,76,0));
-    transform-origin:center center;
-  }
-
-  /* ---- filete dorado que subraya el cierre ---- */
-  #subraya{
-    position:absolute;left:96px;top:1136px;height:4px;width:470px;
-    background:linear-gradient(90deg,var(--dorado),rgba(198,162,76,.25));
-    transform-origin:left center;
-  }
-
-  /* ---- pie ---- */
+  /* ---------- pie ---------- */
   #pie{
-    position:absolute;left:96px;bottom:118px;width:888px;
-    display:flex;align-items:center;gap:20px;
-    will-change:opacity,transform;
+    position:absolute;left:96px;bottom:112px;width:888px;
+    display:flex;align-items:center;gap:20px;will-change:opacity,transform;
   }
-  #pie .bar{width:46px;height:2px;background:var(--dorado);flex:0 0 auto}
+  #pie .bar{width:44px;height:2px;background:var(--dorado);flex:0 0 auto}
   #pie .txt{
-    font-size:30px;font-weight:500;letter-spacing:.14em;
-    color:rgba(243,240,233,.78);text-transform:uppercase;
+    font-size:29px;font-weight:500;letter-spacing:.15em;
+    color:rgba(243,240,233,.8);text-transform:uppercase;
+  }
+
+  #grano{
+    position:absolute;inset:-40px;opacity:.05;mix-blend-mode:overlay;pointer-events:none;
+    background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3'/></filter><rect width='160' height='160' filter='url(%23n)'/></svg>");
   }
 </style>
 </head>
 <body>
 <div id="fit">
   <div id="stage">
-    <div id="glow"></div>
-    <div id="zoomwrap">
 
-      <div id="filete"></div>
-
-      <!-- BEAT 1 -->
-      <div class="mask" id="m1" style="top:826px"><span class="big">Heredaste la casa</span></div>
-      <div class="mask" id="m2" style="top:938px"><span class="big">con tus hermanos.</span></div>
-
-      <!-- BEAT 2 / 3 -->
-      <div id="casa">
-        <svg viewBox="0 0 620 470" fill="none">
-          <!-- techo -->
-          <path id="techo" d="M14 168 L310 26 L606 168"
-                stroke="#F3F0E9" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
-          <!-- cuerpo -->
-          <rect id="cuerpo" x="44" y="168" width="532" height="286"
-                stroke="#F3F0E9" stroke-width="5" rx="4"/>
-          <!-- relleno tenue -->
-          <rect id="relleno" x="44" y="168" width="532" height="286" rx="4" fill="#F3F0E9" opacity="0"/>
-          <!-- divisores -->
-          <line id="div1" x1="221" y1="168" x2="221" y2="454"
-                stroke="#C6A24C" stroke-width="4" stroke-dasharray="14 12"/>
-          <line id="div2" x1="398" y1="168" x2="398" y2="454"
-                stroke="#C6A24C" stroke-width="4" stroke-dasharray="14 12"/>
-          <!-- tercio que intenta salir -->
-          <g id="tercio">
-            <rect x="400" y="170" width="174" height="282" rx="3"
-                  fill="#C6A24C" opacity="0.14"/>
-            <rect x="400" y="170" width="174" height="282" rx="3"
-                  stroke="#C6A24C" stroke-width="4"/>
-          </g>
-        </svg>
-      </div>
-
-      <div id="muro"></div>
-
-      <!-- epígrafes -->
-      <div class="mask" id="c1" style="top:1236px"><span class="cap">Venderla entera, los tres juntos</span></div>
-      <div class="mask" id="c2" style="top:1236px"><span class="cap">Vender tu parte, vos solo</span></div>
-
-      <div class="stamp si" id="s1" style="top:1352px">
-        <span class="ring"></span><span class="word">SÍ</span>
-      </div>
-      <div class="stamp no" id="s2" style="top:1352px">
-        <span class="ring"></span><span class="word">NO</span>
-      </div>
-
-      <!-- BEAT 4 -->
-      <div class="mask" id="f1" style="top:884px"><span class="final">Primero,</span></div>
-      <div class="mask" id="f2" style="top:996px"><span class="final">la partición.</span></div>
-      <div id="subraya"></div>
-
-      <div id="pie">
-        <span class="bar"></span>
-        <span class="txt">Estudio Jurídico PJF · Martínez</span>
-      </div>
-
+    <div id="foto">
+      <img id="p0" src="fondos/01_casa.jpg" alt="">
+      <img id="p1" src="fondos/02_llaves.jpg" alt="">
+      <img id="p2" src="fondos/03_farol.jpg" alt="">
+      <img id="p3" src="fondos/04_martillo.jpg" alt="">
+      <div id="velo"></div>
     </div>
-    <div id="vign"></div>
-    <div id="grain"></div>
+
+    <div id="brillo"></div>
+    <div id="filete"></div>
+
+    <!-- escena 1 -->
+    <div class="mask" id="t1" style="top:1186px"><span class="tit">Heredaste la casa</span></div>
+    <div class="mask" id="t2" style="top:1292px"><span class="tit">con tus hermanos.</span></div>
+
+    <!-- escenas 2 y 3 -->
+    <div class="mask" id="c1" style="top:1200px"><span class="cap">Venderla entera, los tres juntos</span></div>
+    <div class="mask" id="c2" style="top:1200px"><span class="cap">Vender tu parte, vos solo</span></div>
+    <div class="stamp si" id="s1" style="top:1300px"><span class="d">·</span><span class="w">SÍ</span></div>
+    <div class="stamp no" id="s2" style="top:1300px"><span class="d">·</span><span class="w">NO</span></div>
+
+    <!-- escena 4 -->
+    <div class="mask" id="f1" style="top:1186px"><span class="tit oro">Primero,</span></div>
+    <div class="mask" id="f2" style="top:1292px"><span class="tit oro">la partición.</span></div>
+
+    <div id="pie">
+      <span class="bar"></span>
+      <span class="txt">Estudio Jurídico PJF · Martínez</span>
+    </div>
+
+    <div id="grano"></div>
   </div>
 </div>
 
 <script>
 (function(){
   "use strict";
+  var DUR = 8.0, SW = 1080, SH = 1920;
 
-  var DUR = 8.0;           // duración del reel, en segundos
-  var SW = 1080, SH = 1920;
-
-  // ---------- utilidades de tiempo ----------
-  function clamp01(v){ return v < 0 ? 0 : v > 1 ? 1 : v; }
-
-  // progreso 0..1 entre dos instantes
-  function seg(t, a, b){ return clamp01((t - a) / (b - a)); }
-
-  function easeOut(p){ return 1 - Math.pow(1 - p, 3); }
-  function easeInOut(p){ return p < .5 ? 4*p*p*p : 1 - Math.pow(-2*p + 2, 3) / 2; }
-  function easeBack(p){
-    var c1 = 1.70158, c3 = c1 + 1;
-    return 1 + c3 * Math.pow(p - 1, 3) + c1 * Math.pow(p - 1, 2);
-  }
-
-  // amortiguación para el rebote del tercio bloqueado
-  function springBack(p){
-    if (p <= 0) return 0;
-    if (p >= 1) return 0;
-    return Math.sin(p * Math.PI * 3.2) * Math.pow(1 - p, 2.2);
-  }
+  function clamp01(v){ return v<0?0:v>1?1:v; }
+  function seg(t,a,b){ return clamp01((t-a)/(b-a)); }
+  function easeOut(p){ return 1-Math.pow(1-p,3); }
+  function easeInOut(p){ return p<.5?4*p*p*p:1-Math.pow(-2*p+2,3)/2; }
+  function easeBack(p){ var c1=1.70158,c3=c1+1; return 1+c3*Math.pow(p-1,3)+c1*Math.pow(p-1,2); }
 
   var $ = function(id){ return document.getElementById(id); };
-
+  var fotos = [$('p0'),$('p1'),$('p2'),$('p3')];
   var el = {
-    glow:$('glow'), zoom:$('zoomwrap'), filete:$('filete'),
-    m1:$('m1'), m2:$('m2'),
-    casa:$('casa'), techo:$('techo'), cuerpo:$('cuerpo'),
-    relleno:$('relleno'), div1:$('div1'), div2:$('div2'), tercio:$('tercio'),
-    muro:$('muro'),
-    c1:$('c1'), c2:$('c2'), s1:$('s1'), s2:$('s2'),
-    f1:$('f1'), f2:$('f2'), subraya:$('subraya'), pie:$('pie')
+    brillo:$('brillo'), filete:$('filete'),
+    t1:$('t1'), t2:$('t2'), c1:$('c1'), c2:$('c2'),
+    s1:$('s1'), s2:$('s2'), f1:$('f1'), f2:$('f2'), pie:$('pie')
   };
 
-  // longitudes de trazo para el dibujado
-  var LEN = {};
-  ['techo','cuerpo','div1','div2'].forEach(function(k){
-    var node = el[k];
-    LEN[k] = node.getTotalLength ? node.getTotalLength() : 1200;
-    node.style.strokeDasharray = (k === 'div1' || k === 'div2') ? '' : LEN[k] + ' ' + LEN[k];
-  });
+  // cada escena: cuándo entra, cuándo sale, y su recorrido de cámara
+  var FADE = 0.38;
+  var ESC = [
+    { in:0.00, out:2.45, z0:1.06, z1:1.15, dx:-14, dy: 10 },
+    { in:2.30, out:4.75, z0:1.14, z1:1.05, dx: 18, dy: -8 },
+    { in:4.60, out:6.55, z0:1.05, z1:1.13, dx: 12, dy: 12 },
+    { in:6.40, out:8.00, z0:1.12, z1:1.04, dx:-10, dy: -6 }
+  ];
 
-  // una línea enmascarada: sube al entrar, sube al salir.
-  // el desplazamiento es el alto real de la máscara, así nunca asoma por el borde.
-  function line(node, t, inA, inB, outA, outB){
-    var span = node.firstElementChild;
-    var h = node.clientHeight;
-    var pIn  = easeOut(seg(t, inA, inB));
-    var pOut = easeInOut(seg(t, outA, outB));
-    var y = (1 - pIn) * h - pOut * h;
-    span.style.transform = 'translateY(' + y.toFixed(2) + 'px)';
-    span.style.opacity = (pIn * (1 - pOut)).toFixed(3);
+  function line(node,t,inA,inB,outA,outB){
+    var span = node.firstElementChild, h = node.clientHeight;
+    var pIn = easeOut(seg(t,inA,inB)), pOut = easeInOut(seg(t,outA,outB));
+    span.style.transform = 'translateY(' + ((1-pIn)*h - pOut*h).toFixed(2) + 'px)';
+    span.style.opacity = (pIn*(1-pOut)).toFixed(3);
   }
 
-  // sello con sobre-impulso
-  function stamp(node, t, inA, inB, outA, outB){
-    var pIn  = seg(t, inA, inB);
-    var pOut = seg(t, outA, outB);
-    var s = pIn <= 0 ? .6 : easeBack(pIn) * .34 + .66;
-    var o = clamp01(pIn * 2.2) * (1 - pOut);
-    var dx = (1 - easeOut(pIn)) * -34;
-    node.style.transform = 'translateX(' + dx.toFixed(2) + 'px) scale(' + s.toFixed(3) + ')';
-    node.style.opacity = o.toFixed(3);
+  function stamp(node,t,inA,inB,outA,outB){
+    var pIn = seg(t,inA,inB), pOut = seg(t,outA,outB);
+    var s = pIn<=0 ? .62 : easeBack(pIn)*.32+.68;
+    node.style.transform = 'translateX(' + ((1-easeOut(pIn))*-30).toFixed(2) + 'px) scale(' + s.toFixed(3) + ')';
+    node.style.opacity = (clamp01(pIn*2.2)*(1-pOut)).toFixed(3);
   }
 
-  // ---------- el único punto de verdad: dibujar el cuadro del instante t ----------
   function render(t){
     t = Math.max(0, Math.min(DUR, t));
 
-    // fondo: zoom lento continuo + deriva del resplandor
-    var z = 1 + 0.072 * (t / DUR);
-    el.zoom.style.transform = 'scale(' + z.toFixed(4) + ')';
-    var gx = Math.sin(t * 0.42) * 46;
-    var gy = Math.cos(t * 0.31) * 38 - (t / DUR) * 70;
-    el.glow.style.transform = 'translate(' + gx.toFixed(1) + 'px,' + gy.toFixed(1) + 'px)';
-
-    // filete dorado
-    el.filete.style.transform = 'scaleX(' + easeOut(seg(t, 0.00, 0.72)).toFixed(4) + ')';
-
-    // ---- BEAT 1 ----
-    line(el.m1, t, 0.30, 1.00, 2.20, 2.55);
-    line(el.m2, t, 0.75, 1.45, 2.20, 2.55);
-
-    // ---- BEAT 2 y 3: la casa ----
-    var casaIn  = seg(t, 2.40, 2.95);
-    var casaOut = seg(t, 6.30, 6.70);
-    el.casa.style.opacity = (clamp01(casaIn * 1.6) * (1 - casaOut)).toFixed(3);
-    el.casa.style.transform =
-      'translateY(' + ((1 - easeOut(casaIn)) * 46 - casaOut * 34).toFixed(2) + 'px) ' +
-      'scale(' + (0.94 + easeOut(casaIn) * 0.06 - casaOut * 0.05).toFixed(4) + ')';
-
-    // trazado del techo y del cuerpo
-    var dTecho = easeOut(seg(t, 2.40, 3.00));
-    var dCuerpo = easeOut(seg(t, 2.62, 3.28));
-    el.techo.style.strokeDashoffset  = (LEN.techo  * (1 - dTecho)).toFixed(1);
-    el.cuerpo.style.strokeDashoffset = (LEN.cuerpo * (1 - dCuerpo)).toFixed(1);
-    el.relleno.setAttribute('opacity', (0.05 * dCuerpo).toFixed(3));
-
-    // divisores punteados
-    var dv = easeOut(seg(t, 3.05, 3.62));
-    [el.div1, el.div2].forEach(function(n, i){
-      var p = easeOut(seg(t, 3.05 + i * 0.14, 3.62 + i * 0.14));
-      n.style.opacity = p.toFixed(3);
-      n.setAttribute('y2', (168 + 286 * p).toFixed(1));
+    // ---- fotos: fundido cruzado + movimiento de cámara continuo ----
+    ESC.forEach(function(e,i){
+      var img = fotos[i];
+      var vis = clamp01(seg(t, e.in, e.in+FADE)) * (1 - clamp01(seg(t, e.out-FADE, e.out)));
+      img.style.opacity = vis.toFixed(3);
+      // la cámara avanza durante toda la vida de la escena, no sólo mientras se ve
+      var p = clamp01((t - e.in) / (e.out - e.in));
+      var z = e.z0 + (e.z1 - e.z0) * easeInOut(p);
+      img.style.transform =
+        'translate(' + (e.dx*p).toFixed(2) + 'px,' + (e.dy*p).toFixed(2) + 'px) scale(' + z.toFixed(4) + ')';
     });
 
-    // ---- el tercio que intenta salir y queda trabado ----
-    // empuja hacia afuera, choca contra el muro y rebota
-    var PUSH = 88;
-    var push = seg(t, 4.95, 5.35);
-    var back = seg(t, 5.35, 6.00);
-    var offs = easeOut(push) * PUSH - easeOut(back) * PUSH + springBack(back) * 22;
-    var tercioVis = clamp01(seg(t, 3.55, 3.95));
-    el.tercio.style.opacity = (tercioVis * (1 - casaOut)).toFixed(3);
-    el.tercio.setAttribute('transform', 'translate(' + offs.toFixed(2) + ',0)');
+    // resplandor que respira
+    el.brillo.style.transform =
+      'translateY(' + (Math.sin(t*0.5)*16 - t*3).toFixed(1) + 'px) scale(' + (1+Math.sin(t*0.42)*0.04).toFixed(3) + ')';
 
-    // muro: justo donde el tercio choca (borde derecho del tercio + empuje)
-    var mIn = seg(t, 5.18, 5.44);
-    var mOut = seg(t, 6.25, 6.60);
-    var FULL = 286;
-    var mH = FULL * easeOut(mIn);
-    el.muro.style.left = '900px';
-    el.muro.style.top = (768 + (FULL - mH) / 2).toFixed(1) + 'px';
-    el.muro.style.height = mH.toFixed(1) + 'px';
-    el.muro.style.opacity = (easeOut(mIn) * (1 - mOut)).toFixed(3);
+    // filete
+    el.filete.style.transform = 'scaleX(' + easeOut(seg(t,0.18,0.95)).toFixed(4) + ')';
 
-    // ---- epígrafes y sellos ----
-    line(el.c1, t, 3.35, 3.82, 4.62, 4.90);
-    stamp(el.s1, t, 3.70, 4.12, 4.62, 4.90);
+    // ---- escena 1 ----
+    line(el.t1, t, 0.35, 1.05, 2.15, 2.50);
+    line(el.t2, t, 0.78, 1.48, 2.15, 2.50);
 
-    line(el.c2, t, 5.08, 5.52, 6.28, 6.56);
-    stamp(el.s2, t, 5.48, 5.92, 6.28, 6.56);
+    // ---- escena 2 ----
+    line(el.c1, t, 2.60, 3.08, 4.45, 4.72);
+    stamp(el.s1, t, 2.95, 3.40, 4.45, 4.72);
 
-    // ---- BEAT 4: el cierre ----
-    line(el.f1, t, 6.68, 7.18, 99, 99);
-    line(el.f2, t, 6.86, 7.38, 99, 99);
+    // ---- escena 3 ----
+    line(el.c2, t, 4.85, 5.30, 6.25, 6.52);
+    stamp(el.s2, t, 5.20, 5.62, 6.25, 6.52);
 
-    // filete dorado que subraya el cierre
-    var sb = easeOut(seg(t, 7.22, 7.85));
-    el.subraya.style.transform = 'scaleX(' + sb.toFixed(4) + ')';
-    el.subraya.style.opacity = sb.toFixed(3);
+    // ---- escena 4 ----
+    line(el.f1, t, 6.68, 7.20, 99, 99);
+    line(el.f2, t, 6.90, 7.42, 99, 99);
 
-    // pie
-    var pIn = easeOut(seg(t, 6.95, 7.50));
+    var pIn = easeOut(seg(t, 7.05, 7.62));
     el.pie.style.opacity = pIn.toFixed(3);
-    el.pie.style.transform = 'translateY(' + ((1 - pIn) * 20).toFixed(2) + 'px)';
+    el.pie.style.transform = 'translateY(' + ((1-pIn)*18).toFixed(2) + 'px)';
   }
 
-  // ---------- ajuste a la pantalla (sólo para mirarlo acá) ----------
   function fit(){
-    var s = Math.min(window.innerWidth / SW, window.innerHeight / SH);
-    document.getElementById('stage').style.transform = 'scale(' + s + ')';
+    var s = Math.min(window.innerWidth/SW, window.innerHeight/SH);
+    $('stage').style.transform = 'scale(' + s + ')';
   }
-  window.addEventListener('resize', fit);
-  fit();
+  window.addEventListener('resize', fit); fit();
 
-  // ---------- reproducción en bucle ----------
   var t0 = null;
   function loop(now){
-    if (t0 === null) t0 = now;
-    render(((now - t0) / 1000) % DUR);
+    if(t0===null) t0=now;
+    render(((now-t0)/1000) % DUR);
     requestAnimationFrame(loop);
   }
 
-  // gancho para capturar cuadro por cuadro al exportar el MP4
-  window.__render = render;
-  window.__dur = DUR;
-  window.__ready = true;
-
-  if (!/[?&]frame=1/.test(location.search)) {
-    requestAnimationFrame(loop);
-  } else {
-    render(0);
-  }
+  window.__render = render; window.__dur = DUR; window.__ready = true;
+  if(!/[?&]frame=1/.test(location.search)) requestAnimationFrame(loop); else render(0);
 })();
 </script>
 </body>
